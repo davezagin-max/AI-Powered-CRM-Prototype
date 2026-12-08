@@ -1,0 +1,8 @@
+[project]
+name = "landen-prototype"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110", "httpx>=0.27"]
+
+[tool.vercel]
+entrypoint = "app.main:app"
