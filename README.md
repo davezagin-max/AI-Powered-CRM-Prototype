@@ -1,9 +1,45 @@
-# Landen prototype
+# Landen: AI-powered CRM for startup incubators
 
-Working prototype for **Landen**, the AI-powered CRM layer for startup incubators (IS 4495, Group 9). It follows the
-Business Case, the Solution Design and the slide deck: founder survey text goes in, a review queue and clean CRM records come out.
+**Live demo:** https://landen-prototype.vercel.app (sample data only; it resets when the server restarts)
+
+Working prototype of **Landen** for IS 4495 (Business Strategy & AI), Group 9. It follows the Business Case, the
+Solution Design and the slide deck: founder survey text goes in, a review queue and clean CRM records come out.
 
 > All ventures, founders and numbers are **synthetic sample data**. Nothing here is a measured result.
+
+## What Landen is
+
+Startup incubators and accelerators collect progress updates from founders through surveys and emails. The answers are
+messy free text ("we did about 40k last quarter, hoping for $1M next year"), and staff spend hours retyping them into a CRM
+before they can report to sponsors. Landen is an AI-powered layer that sits between the survey and the CRM and does the
+reading, while people keep control of what gets saved.
+
+**How it works, in plain terms**
+
+1. **Collect:** a founder's survey answer or update comes in.
+2. **Protect:** names, emails, phone numbers and links are masked before any AI sees the text.
+3. **Extract:** the AI pulls out seven facts: industry, stage, revenue, funding, employees, founders and a milestone.
+   Every value must point back to the exact words the founder wrote, and a missing value stays empty instead of being guessed.
+4. **Check:** rules catch what an AI should not decide alone: hopes versus facts, funding that goes down, numbers that
+   do not fit the stage, and text that tries to give the AI instructions.
+5. **Route:** each field gets a confidence score. Clean, high-confidence records post to the CRM automatically; everything
+   else goes to a person in a review queue, next to the founder's own words.
+6. **Approve:** a person confirms or fixes the flagged fields. Every correction is logged.
+7. **Report:** sponsor reports are built only from approved records, and each number traces back to the founder's words.
+
+**Keeping it trustworthy:** a monthly audit spot-checks auto-approved records, the system falls back to full human review
+if audited accuracy drops below 95%, and the confidence bar can only be loosened while accuracy holds.
+
+**Screens:** Review queue, New submission, CRM & sponsor report, Health & audit, Evaluation.
+
+**Stack:** FastAPI + SQLite (stand-in for Postgres) + a plain JavaScript front end. Optional Gemini 2.5 Flash extraction;
+the default is an offline rule-based stand-in so it runs anywhere with no key.
+
+## Status and honest limits
+
+This is a class prototype, not a product. The default extractor is not a real LLM, the time-saved figure (about 71%) is an
+estimate from stated assumptions, the evaluation uses 14 hand-labelled synthetic records, and the Gemini path has not been run
+against the real API. Details are in "What is stand-in, simplified or out of scope" below.
 
 ## Run it
 
@@ -40,7 +76,7 @@ transport (request contents, malformed replies, outages, fabricated excerpts). *
    and refuses to loosen the confidence bar.
 7. **CRM & sponsor report.** Built only from approved records, every value expands to the founder's own words.
 
-## How it maps to your documents
+## How it maps to the course documents
 
 | Source | What was built |
 |---|---|
@@ -56,7 +92,7 @@ transport (request contents, malformed replies, outages, fabricated excerpts). *
 | Design §1: 90% to shadow, 95% to go live, short text tracked separately | **Evaluation** tab, with a per-kind breakdown and a "would a person have seen this miss?" column |
 | Design §1: monthly audit of 25 random auto-approved records, rollback under 95% | **Health & audit**: sampling, per-field audit, automatic switch to full review |
 | Design §1: every correction logged with original text, Landen's answer and the fix | `corrections` table, shown in the UI and exportable as CSV |
-| Design §3: founder's words beside each value, "question unclear" tag | Review queue layout (your Figure 2) |
+| Design §3: founder's words beside each value, "question unclear" tag | Review queue layout (Figure 2 in the Solution Design) |
 | Design §3: loosen the bar only while audited accuracy holds | `/api/settings` refuses to lower the threshold unless audited accuracy ≥95% over 5+ records |
 | Design §4: rubber-stamping | Approve stays disabled until a person has confirmed or edited each flagged field |
 | Business case §3: fuzzy entity resolution | No venture ID on the survey → fuzzy name match, and a person confirms |
